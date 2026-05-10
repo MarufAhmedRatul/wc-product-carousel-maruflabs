@@ -263,6 +263,78 @@ class WCPCML_Elementor_Widget extends Widget_Base {
 
         $this->end_controls_section();
 
+        // --- CONTENT SECTION: ACTION BUTTONS ---
+        $this->start_controls_section(
+            'section_action_buttons',
+            [
+                'label' => esc_html__('Action Buttons & Toggles', 'wc-product-carousel-maruflabs'),
+            ]
+        );
+
+        $this->add_control(
+            'add_to_cart_template',
+            [
+                'label' => esc_html__('Add to Cart Template', 'wc-product-carousel-maruflabs'),
+                'type' => Controls_Manager::SELECT,
+                'default' => 'icon',
+                'options' => [
+                    'icon' => esc_html__('Icon Only (Current)', 'wc-product-carousel-maruflabs'),
+                    'normal' => esc_html__('Normal Button', 'wc-product-carousel-maruflabs'),
+                ],
+            ]
+        );
+
+        $this->add_control(
+            'show_wishlist',
+            [
+                'label' => esc_html__('Show Wishlist', 'wc-product-carousel-maruflabs'),
+                'type' => Controls_Manager::SWITCHER,
+                'label_on' => esc_html__('Yes', 'wc-product-carousel-maruflabs'),
+                'label_off' => esc_html__('No', 'wc-product-carousel-maruflabs'),
+                'return_value' => 'yes',
+                'default' => 'yes',
+            ]
+        );
+
+        $this->add_control(
+            'show_compare',
+            [
+                'label' => esc_html__('Show Compare', 'wc-product-carousel-maruflabs'),
+                'type' => Controls_Manager::SWITCHER,
+                'label_on' => esc_html__('Yes', 'wc-product-carousel-maruflabs'),
+                'label_off' => esc_html__('No', 'wc-product-carousel-maruflabs'),
+                'return_value' => 'yes',
+                'default' => 'yes',
+            ]
+        );
+
+        $this->add_control(
+            'show_quick_view',
+            [
+                'label' => esc_html__('Show Quick View', 'wc-product-carousel-maruflabs'),
+                'type' => Controls_Manager::SWITCHER,
+                'label_on' => esc_html__('Yes', 'wc-product-carousel-maruflabs'),
+                'label_off' => esc_html__('No', 'wc-product-carousel-maruflabs'),
+                'return_value' => 'yes',
+                'default' => 'yes',
+            ]
+        );
+
+        $this->add_control(
+            'show_review_rating',
+            [
+                'label' => esc_html__('Show Review Rating', 'wc-product-carousel-maruflabs'),
+                'type' => Controls_Manager::SWITCHER,
+                'label_on' => esc_html__('Yes', 'wc-product-carousel-maruflabs'),
+                'label_off' => esc_html__('No', 'wc-product-carousel-maruflabs'),
+                'return_value' => 'yes',
+                'default' => 'yes',
+            ]
+        );
+
+        $this->end_controls_section();
+
+
         // --- CONTENT SECTION: CAROUSEL OPTIONS ---
         $this->start_controls_section(
             'section_carousel',
@@ -952,11 +1024,26 @@ class WCPCML_Elementor_Widget extends Widget_Base {
         if (($settings['display_on_hover'] ?? 'yes') === 'yes') {
             $wrapper_classes[] = 'arrows-on-hover';
         }
+
+        // Apply toggles
+        if (($settings['show_wishlist'] ?? 'yes') !== 'yes') {
+            $wrapper_classes[] = 'hide-wishlist';
+        }
+        if (($settings['show_compare'] ?? 'yes') !== 'yes') {
+            $wrapper_classes[] = 'hide-compare';
+        }
+        if (($settings['show_quick_view'] ?? 'yes') !== 'yes') {
+            $wrapper_classes[] = 'hide-quick-view';
+        }
+        if (($settings['show_review_rating'] ?? 'yes') !== 'yes') {
+            $wrapper_classes[] = 'hide-rating';
+        }
+
         if (($settings['product_layout'] ?? 'grid') === 'list') {
             $wrapper_classes[] = 'layout-list';
             $wrapper_classes[] = 'products-list-' . ($settings['list_layout'] ?? '1');
             if (($settings['hide_category'] ?? 'no') === 'yes') $wrapper_classes[] = 'hide-category';
-            if (($settings['hide_rating'] ?? 'no') === 'yes') $wrapper_classes[] = 'hide-rating';
+            if (($settings['hide_rating'] ?? 'no') === 'yes') $wrapper_classes[] = 'hide-rating'; // Keep existing list option support
             if (($settings['hide_button'] ?? 'no') === 'yes') $wrapper_classes[] = 'hide-button';
         }
 
@@ -967,6 +1054,17 @@ class WCPCML_Elementor_Widget extends Widget_Base {
         add_action('woocommerce_after_shop_loop_item', [$this, 'product_details_wrapper_end'], 30);
         add_action('woocommerce_after_shop_loop_item', [$this, 'product_action_wrapper_start'], 7);
         add_action('woocommerce_after_shop_loop_item', [$this, 'product_action_wrapper_end'], 15);
+
+        // Force rating display even if 0
+        remove_action('woocommerce_after_shop_loop_item_title', 'woocommerce_template_loop_rating', 5);
+        add_action('woocommerce_after_shop_loop_item_title', [$this, 'custom_product_rating'], 5);
+
+        $btn_template = $settings['add_to_cart_template'] ?? 'icon';
+        if ($btn_template === 'normal') {
+            // Move Add to Cart outside the product_actions wrapper
+            remove_action('woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 10);
+            add_action('woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 20);
+        }
 
         ?>
         <div class="<?php echo esc_attr(implode(' ', $wrapper_classes)); ?>" data-config='<?php echo esc_attr(json_encode($carousel_config)); ?>'>
@@ -993,6 +1091,14 @@ class WCPCML_Elementor_Widget extends Widget_Base {
         remove_action('woocommerce_after_shop_loop_item', [$this, 'product_action_wrapper_start'], 7);
         remove_action('woocommerce_after_shop_loop_item', [$this, 'product_action_wrapper_end'], 15);
 
+        remove_action('woocommerce_after_shop_loop_item_title', [$this, 'custom_product_rating'], 5);
+        add_action('woocommerce_after_shop_loop_item_title', 'woocommerce_template_loop_rating', 5);
+
+        if ($btn_template === 'normal') {
+            remove_action('woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 20);
+            add_action('woocommerce_after_shop_loop_item', 'woocommerce_template_loop_add_to_cart', 10);
+        }
+
         remove_filter('post_class', [$this, 'add_swiper_class']);
         wp_reset_postdata();
     }
@@ -1010,6 +1116,17 @@ class WCPCML_Elementor_Widget extends Widget_Base {
     }
 
     public function product_action_wrapper_end() {
+        echo '</div>';
+    }
+
+    public function custom_product_rating() {
+        global $product;
+        if ( ! wc_review_ratings_enabled() ) {
+            return;
+        }
+        $average = $product->get_average_rating();
+        echo '<div class="star-rating" role="img" aria-label="' . esc_attr( sprintf( __( 'Rated %s out of 5', 'woocommerce' ), $average ) ) . '">';
+        echo wc_get_star_rating_html( $average, 0 );
         echo '</div>';
     }
 

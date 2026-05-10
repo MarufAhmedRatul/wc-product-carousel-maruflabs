@@ -341,11 +341,28 @@
 .wcpcml-carousel-wrapper.hide-category .product .ast-woo-product-category,
 .wcpcml-carousel-wrapper.hide-category .product .posted_in,
 .wcpcml-carousel-wrapper.hide-category .product .product-categories {
-    display: none;
+    display: none !important;
 }
 
 .wcpcml-carousel-wrapper.hide-rating .product .star-rating {
-    display: none;
+    display: none !important;
+}
+
+.wcpcml-carousel-wrapper.hide-wishlist .product [class*="wishlist"],
+.wcpcml-carousel-wrapper.hide-wishlist .product [class*="woosw"] {
+    display: none !important;
+}
+
+.wcpcml-carousel-wrapper.hide-compare .product [class*="compare"],
+.wcpcml-carousel-wrapper.hide-compare .product [class*="woosc"] {
+    display: none !important;
+}
+
+.wcpcml-carousel-wrapper.hide-quick-view .product [class*="quick-view"],
+.wcpcml-carousel-wrapper.hide-quick-view .product [class*="quickview"],
+.wcpcml-carousel-wrapper.hide-quick-view .product [class*="woosq"],
+.wcpcml-carousel-wrapper.hide-quick-view .product [class*="wcqv"] {
+    display: none !important;
 }
 
 .wcpcml-carousel-wrapper.hide-button .product .add_to_cart_button,
