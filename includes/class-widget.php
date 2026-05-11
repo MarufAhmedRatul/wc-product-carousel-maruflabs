@@ -167,101 +167,18 @@ class WCPCML_Elementor_Widget extends Widget_Base {
         );
 
         $this->add_control(
-            'product_layout',
+            'layout',
             [
-                'label' => esc_html__('Product Layout', 'wc-product-carousel-maruflabs'),
-                'type' => Controls_Manager::SELECT,
-                'default' => 'grid',
-                'options' => [
-                    'grid' => esc_html__('Grid', 'wc-product-carousel-maruflabs'),
-                    'list' => esc_html__('List', 'wc-product-carousel-maruflabs'),
-                ],
+                'label'   => esc_html__('Choose Style', 'wc-product-carousel-maruflabs'),
+                'type'    => Controls_Manager::SELECT,
+                'default' => 'style-1',
+                'options' => array_merge(['none' => esc_html__('Theme Default', 'wc-product-carousel-maruflabs')], $this->get_layouts()),
             ]
         );
 
-        $this->add_control(
-            'list_layout',
-            [
-                'label'     => esc_html__('List Layout', 'wc-product-carousel-maruflabs'),
-                'type'      => Controls_Manager::SELECT,
-                'default'   => '1',
-                'options'   => [
-                    '1' => esc_html__('Style 1', 'wc-product-carousel-maruflabs'),
-                    '2' => esc_html__('Style 2', 'wc-product-carousel-maruflabs'),
-                    '3' => esc_html__('Style 3', 'wc-product-carousel-maruflabs'),
-                    '4' => esc_html__('Style 4', 'wc-product-carousel-maruflabs'),
-                    '5' => esc_html__('Style 5', 'wc-product-carousel-maruflabs'),
-                    '6' => esc_html__('Style 6', 'wc-product-carousel-maruflabs'),
-                ],
-                'condition' => [
-                    'product_layout' => 'list'
-                ]
-            ]
-        );
-
-        $this->add_responsive_control(
-            'list_image_size',
-            [
-                'label' => esc_html__( 'Image Width', 'wc-product-carousel-maruflabs' ) . ' (%)',
-                'type'       => Controls_Manager::SLIDER,
-                'default' => [
-                    'size' => 30,
-                    'unit' => '%',
-                ],
-                'size_units' => [ 'px', '%' ],
-                'range' => [
-                    '%' => [
-                        'min' => 5,
-                        'max' => 100,
-                    ],
-                ],
-                'selectors'  => [
-                    '{{WRAPPER}} .layout-list ul.products li.product .product-thumbnail' => 'width: {{SIZE}}{{UNIT}}; flex: 0 0 {{SIZE}}{{UNIT}};',
-                    '{{WRAPPER}} .layout-list ul.products li.product .product-details'   => 'width: calc(100% - {{SIZE}}{{UNIT}}); flex: 0 0 calc(100% - {{SIZE}}{{UNIT}});',
-                ],
-                'condition' => [
-                    'product_layout' => 'list'
-                ]
-            ]
-        );
-
-        $this->add_control(
-            'hide_category',
-            [
-                'label' => esc_html__('Hide Category', 'wc-product-carousel-maruflabs'),
-                'type' => Controls_Manager::SWITCHER,
-                'default' => 'no',
-                'condition' => [
-                    'product_layout' => 'list'
-                ]
-            ]
-        );
-
-        $this->add_control(
-            'hide_rating',
-            [
-                'label' => esc_html__('Hide Rating', 'wc-product-carousel-maruflabs'),
-                'type' => Controls_Manager::SWITCHER,
-                'default' => 'no',
-                'condition' => [
-                    'product_layout' => 'list'
-                ]
-            ]
-        );
-
-        $this->add_control(
-            'hide_button',
-            [
-                'label' => esc_html__('Hide Button', 'wc-product-carousel-maruflabs'),
-                'type' => Controls_Manager::SWITCHER,
-                'default' => 'no',
-                'condition' => [
-                    'product_layout' => 'list'
-                ]
-            ]
-        );
 
         $this->end_controls_section();
+
 
         // --- CONTENT SECTION: ACTION BUTTONS ---
         $this->start_controls_section(
@@ -944,6 +861,51 @@ class WCPCML_Elementor_Widget extends Widget_Base {
         return $options;
     }
 
+    private function get_layouts() {
+        $templates_dir = WCPCML_PLUGIN_DIR . 'templates/';
+        $layouts = [];
+        
+        if (is_dir($templates_dir)) {
+            $dirs = array_filter(glob($templates_dir . '*'), 'is_dir');
+            if ($dirs) {
+                foreach ($dirs as $dir) {
+                    if (file_exists($dir . '/template.php')) {
+                        $slug = basename($dir);
+                        $name = str_replace(['style-', '-'], ['', ' '], $slug);
+                        $layouts[$slug] = esc_html__('Style ', 'wc-product-carousel-maruflabs') . ucwords($name);
+                    }
+                }
+            }
+        }
+
+        return $layouts;
+    }
+
+    public function get_template_part($style_slug, $args = []) {
+        if (!empty($args) && is_array($args)) {
+            extract($args);
+        }
+
+        // If 'none' or theme default, we don't load plugin template
+        if ($style_slug === 'none') {
+            wc_get_template_part('content', 'product');
+            return;
+        }
+
+        $template_path = WCPCML_PLUGIN_DIR . 'templates/' . $style_slug . '/template.php';
+        $style_path = WCPCML_PLUGIN_URL . 'templates/' . $style_slug . '/style.css';
+
+        if (file_exists($template_path)) {
+            // Enqueue style-specific CSS
+            wp_enqueue_style('wcpcml-' . $style_slug, $style_path, [], WCPCML_VERSION);
+            
+            include $template_path;
+        } else {
+            // Fallback to standard
+            wc_get_template_part('content', 'product');
+        }
+    }
+
     protected function render() {
         $settings = $this->get_settings_for_display();
 
@@ -1039,22 +1001,8 @@ class WCPCML_Elementor_Widget extends Widget_Base {
             $wrapper_classes[] = 'hide-rating';
         }
 
-        if (($settings['product_layout'] ?? 'grid') === 'list') {
-            $wrapper_classes[] = 'layout-list';
-            $wrapper_classes[] = 'products-list-' . ($settings['list_layout'] ?? '1');
-            if (($settings['hide_category'] ?? 'no') === 'yes') $wrapper_classes[] = 'hide-category';
-            if (($settings['hide_rating'] ?? 'no') === 'yes') $wrapper_classes[] = 'hide-rating'; // Keep existing list option support
-            if (($settings['hide_button'] ?? 'no') === 'yes') $wrapper_classes[] = 'hide-button';
-        }
-
         add_filter('post_class', [$this, 'add_swiper_class']);
         
-        // Add wrappers for design consistency
-        add_action('woocommerce_before_shop_loop_item_title', [$this, 'product_details_wrapper_start'], 20);
-        add_action('woocommerce_after_shop_loop_item', [$this, 'product_details_wrapper_end'], 30);
-        add_action('woocommerce_after_shop_loop_item', [$this, 'product_action_wrapper_start'], 7);
-        add_action('woocommerce_after_shop_loop_item', [$this, 'product_action_wrapper_end'], 15);
-
         // Force rating display even if 0
         remove_action('woocommerce_after_shop_loop_item_title', 'woocommerce_template_loop_rating', 5);
         add_action('woocommerce_after_shop_loop_item_title', [$this, 'custom_product_rating'], 5);
@@ -1070,7 +1018,9 @@ class WCPCML_Elementor_Widget extends Widget_Base {
         <div class="<?php echo esc_attr(implode(' ', $wrapper_classes)); ?>" data-config='<?php echo esc_attr(json_encode($carousel_config)); ?>'>
             <ul class="swiper-wrapper products">
                 <?php while ($query->have_posts()) : $query->the_post(); ?>
-                    <?php wc_get_template_part('content', 'product'); ?>
+                    <?php 
+                        $this->get_template_part($settings['layout'] ?? 'style-1', ['settings' => $settings]);
+                    ?>
                 <?php endwhile; ?>
             </ul>
 
@@ -1086,11 +1036,6 @@ class WCPCML_Elementor_Widget extends Widget_Base {
         <?php
 
         // Cleanup actions
-        remove_action('woocommerce_before_shop_loop_item_title', [$this, 'product_details_wrapper_start'], 20);
-        remove_action('woocommerce_after_shop_loop_item', [$this, 'product_details_wrapper_end'], 30);
-        remove_action('woocommerce_after_shop_loop_item', [$this, 'product_action_wrapper_start'], 7);
-        remove_action('woocommerce_after_shop_loop_item', [$this, 'product_action_wrapper_end'], 15);
-
         remove_action('woocommerce_after_shop_loop_item_title', [$this, 'custom_product_rating'], 5);
         add_action('woocommerce_after_shop_loop_item_title', 'woocommerce_template_loop_rating', 5);
 
