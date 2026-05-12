@@ -1,0 +1,210 @@
+/* Style 1 - Premium Grid Layout */
+
+/* Interaction Icons & Buttons Positioning */
+.wcpcml-carousel-wrapper:not(.layout-list) .product .product-actions {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    flex-direction: column;
+    width: auto;
+    margin-top: 0;
+    opacity: 0;
+    visibility: hidden;
+    transform: translate3d(10px, 0, 0);
+    transition: all 0.3s ease;
+    z-index: 10;
+    gap: 5px;
+    display: flex;
+    align-items: center;
+}
+
+.wcpcml-carousel-wrapper:not(.layout-list) .product:hover .product-actions {
+    opacity: 1;
+    visibility: visible;
+    transform: translate3d(0, 0, 0);
+}
+
+.wcpcml-carousel-wrapper:not(.layout-list) .product .product-actions > *,
+.wcpcml-carousel-wrapper:not(.layout-list) .product .product-actions .yith-wcwl-add-to-wishlist,
+.wcpcml-carousel-wrapper:not(.layout-list) .product .product-actions .woosc-btn,
+.wcpcml-carousel-wrapper:not(.layout-list) .product .product-actions .woosq-btn,
+.wcpcml-carousel-wrapper:not(.layout-list) .product .product-actions .add_to_cart_button {
+    background: #fff ;
+    width: 38px ;
+    height: 38px ;
+    display: flex ;
+    align-items: center ;
+    justify-content: center ;
+    color: #333 ;
+    margin: 0 ;
+    padding: 0 ;
+    border-radius: 0 ;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+}
+
+.wcpcml-carousel-wrapper ul.products li.product .product-thumbnail .product-actions a.button svg {
+    width: 16px;
+    font-size: initial;
+}
+
+.wcpcml-carousel-wrapper:not(.layout-list) .product .product-actions > *:hover {
+    background: #000 ;
+    color: #fff ;
+}
+
+/* Hide text in Cart Button for Grid Mode Icon Stack */
+.wcpcml-carousel-wrapper:not(.layout-list) .product .product-actions .add_to_cart_button {
+    font-size: 0 ;
+}
+
+.wcpcml-carousel-wrapper:not(.layout-list) .product .product-actions .add_to_cart_button::before {
+    display: none ;
+    content: none ;
+}
+
+
+/* Labels (On Sale, Best Seller, etc.) */
+.wcpcml-carousel-wrapper .onsale,
+.wcpcml-carousel-wrapper .product-onsale .onsale,
+.wcpcml-carousel-wrapper .product-labels .label,
+.wcpcml-carousel-wrapper .product-label,
+.wcpcml-carousel-wrapper .tm-product-label {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    background: #fff;
+    color: #000;
+    padding: 6px 15px;
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    border-radius: 4px;
+    z-index: 30;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    border: 1px solid #eee;
+    line-height: 1;
+    min-height: auto;
+    min-width: auto;
+    margin: 0;
+    display: block;
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Base Card & Thumbnail Design */
+.wcpcml-carousel-wrapper:not(.layout-list) .product {
+    position: relative;
+    border: none;
+    background: transparent;
+    box-shadow: none;
+}
+
+.wcpcml-carousel-wrapper:not(.layout-list) .product .product-thumbnail {
+    position: relative;
+    overflow: hidden;
+    margin-bottom: 0;
+}
+
+/* Centered Details for Grid Mode */
+.wcpcml-carousel-wrapper:not(.layout-list) .product .product-details {
+    text-align: center;
+}
+
+.wcpcml-carousel-wrapper:not(.layout-list) .product .woocommerce-loop-product__title {
+    font-size: 16px;
+    font-weight: 500;
+    margin: 10px 0;
+    color: #333;
+}
+
+.wcpcml-carousel-wrapper:not(.layout-list) .product .price {
+    font-weight: 600 !important;
+    color: #333;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 5px;
+}
+
+.wcpcml-carousel-wrapper:not(.layout-list) .product .price del {
+    color: #999;
+    font-weight: 400;
+}
+
+.wcpcml-carousel-wrapper:not(.layout-list) .product .price ins {
+    color: #000;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.wcpcml-carousel-wrapper:not(.layout-list) .product .star-rating {
+    margin: 10px auto;
+    float: none;
+}
+
+/* Card Hover Effects */
+.wcpcml-carousel-wrapper .product {
+    transition: all 0.3s ease-in-out;
+}
+
+.wcpcml-carousel-wrapper .product .product-thumbnail img {
+    transition: transform 0.5s ease;
+    width: 100%;
+}
+
+/* Interaction Icons & Buttons (Matching Theme Icon-Only Style) */
+.wcpcml-carousel-wrapper .product .product-actions > *,
+.wcpcml-carousel-wrapper .product .product-actions .yith-wcwl-add-to-wishlist,
+.wcpcml-carousel-wrapper .product .product-actions .woosc-btn,
+.wcpcml-carousel-wrapper .product .product-actions .woosq-btn,
+.wcpcml-carousel-wrapper .product .product-actions .add_to_cart_button {
+    padding: 0;
+    margin: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    background: #fff;
+    color: #333;
+    border: 1px solid rgba(0,0,0,0.05);
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    border-radius: 0; /* Square look from theme */
+    overflow: hidden;
+    white-space: nowrap;
+    transition: all 0.3s ease;
+}
+
+.wcpcml-carousel-wrapper .product .product-actions .add_to_cart_button .cart-text {
+    display: none;
+}
+
+/* Hide unwanted theme/WC icons */
+.wcpcml-carousel-wrapper .product .product-actions .add_to_cart_button .base-svg-iconset,
+.wcpcml-carousel-wrapper .product .product-actions .add_to_cart_button svg,
+.wcpcml-carousel-wrapper .product .product-actions .add_to_cart_button::before {
+    display: none;
+}
+
+.wcpcml-carousel-wrapper .product .product-actions .added_to_cart{
+    display: none;
+}
+
+/* Style 1 specific: hide standard button in details to avoid duplicates */
+.wcpcml-carousel-wrapper:not(.layout-list) .product .product-details .add_to_cart_button {
+    display: none;
+}
+/* Mobile Responsive Adjustments */
+@media (max-width: 767px) {
+    /* Always show the actions container on mobile since there is no hover */
+    .wcpcml-carousel-wrapper:not(.layout-list) .product .product-actions {
+        opacity: 1;
+        visibility: visible;
+        transform: translate3d(0, 0, 0);
+    }
+
+    /* Only show the cart button, hide others (wishlist, compare, quickview) */
+    .wcpcml-carousel-wrapper .product .product-actions > *:not(.add_to_cart_button) {
+        display: none !important;
+    }
+}
