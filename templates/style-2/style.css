@@ -20,8 +20,8 @@
 
 .wcpcml-carousel-wrapper .product .product-actions .add_to_cart_button {
     background: #fff;
-    width: 42px;
-    height: 42px;
+    width: 34px;
+    height: 34px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -104,7 +104,6 @@
     font-weight: 600 !important;
     color: #333;
     display: flex;
-    justify-content: center;
     align-items: center;
     gap: 8px;
 }
